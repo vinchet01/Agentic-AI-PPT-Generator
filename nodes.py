@@ -157,6 +157,7 @@ def slide_writer(state: WorkerState) -> WorkerState:
             )
         }
     ])
+    
 
     return {
         "slidecontentinmessageform": slide_response.content

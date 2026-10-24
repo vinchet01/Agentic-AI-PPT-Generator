@@ -55,6 +55,9 @@ def should_continue2(state: WorkerState) -> str:
 
 
 
+
+
+
 worker = StateGraph(WorkerState)
 
 
@@ -117,6 +120,10 @@ worker_app = worker.compile()
 worker_app.get_graph().draw_mermaid_png(
     output_file_path="worker.png"
 )
+
+
+
+
 
 
 

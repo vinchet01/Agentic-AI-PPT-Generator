@@ -131,7 +131,7 @@ if user_input:
            app.invoke({
            "topic": query_object.topic,
             "num_slides": query_object.num_slides,
-             "messages": []
+            "messages": []
               })
 
         with open("final_output.pptx", "rb") as file:
