@@ -39,16 +39,6 @@ with st.sidebar:
     st.subheader("LangSmith")
     st.caption("Optional — enable this if you want to view traces.")
 
-    langsmith_api_key = st.text_input(
-        "LangSmith API Key",
-        type="password",
-        placeholder="lsv2_pt_..."
-    )
-
-    langsmith_project = st.text_input(
-        "Project",
-        value="Presently"
-    )
 
 
 if not openai_api_key or not tavily_api_key:
