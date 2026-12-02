@@ -61,8 +61,15 @@ if langsmith_api_key:
     os.environ["LANGSMITH_API_KEY"] = langsmith_api_key
     os.environ["LANGSMITH_TRACING"] = "true"
     os.environ["LANGSMITH_PROJECT"] = langsmith_project or "Presently"
-    os.environ["LANGCHAIN_ENDPOINT"] = "https://api.smith.langchain.com"
+    os.environ["LANGSMITH_ENDPOINT"] = "https://api.smith.langchain.com"
+else:
+    os.environ["LANGSMITH_TRACING"] = "false"
 
+
+if langsmith_api_key:
+    st.sidebar.success("LangSmith tracing enabled")
+else:
+    st.sidebar.warning("LangSmith tracing disabled")
 
 from main import app
 import react
