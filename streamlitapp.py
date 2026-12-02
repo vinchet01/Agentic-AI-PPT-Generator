@@ -56,15 +56,34 @@ os.environ["LANGSMITH_ENDPOINT"] = (
     "https://api.smith.langchain.com"
 )
 
-from langsmith import traceable
+from langsmith import Client, traceable
 
-@traceable(name="Presently-Connection-Test")
+@traceable(
+    name="Presently-Connection-Test",
+    project_name="Presently"
+)
 def test_langsmith():
-    return "LangSmith is receiving traces!"
+    return "LangSmith tracing test successful!"
 
 if st.sidebar.button("Test LangSmith"):
-    result = test_langsmith()
-    st.success(result)
+    try:
+        client = Client(
+            api_key=st.secrets["LANGSMITH_API_KEY"],
+            api_url="https://api.smith.langchain.com"
+        )
+
+        # Check authentication and workspace access
+        projects = list(client.list_projects())
+
+        st.write("Successfully connected to LangSmith!")
+        st.write("Available projects:", [p.name for p in projects])
+
+        # Send a test trace
+        result = test_langsmith()
+        st.success(result)
+
+    except Exception as e:
+        st.error(f"LangSmith error: {e}")
 
 from main import app
 import react
