@@ -57,19 +57,24 @@ if not openai_api_key or not tavily_api_key:
 
 os.environ["TAVILY_API_KEY"] = tavily_api_key
 
-if langsmith_api_key:
-    os.environ["LANGSMITH_API_KEY"] = langsmith_api_key
-    os.environ["LANGSMITH_TRACING"] = "true"
-    os.environ["LANGSMITH_PROJECT"] = langsmith_project or "Presently"
-    os.environ["LANGSMITH_ENDPOINT"] = "https://api.smith.langchain.com"
-else:
-    os.environ["LANGSMITH_TRACING"] = "false"
+os.environ["LANGSMITH_API_KEY"] = st.secrets["LANGSMITH_API_KEY"]
+os.environ["LANGSMITH_TRACING"] = "true"
+os.environ["LANGSMITH_PROJECT"] = st.secrets.get(
+    "LANGSMITH_PROJECT", "Presently"
+)
+os.environ["LANGSMITH_ENDPOINT"] = (
+    "https://api.smith.langchain.com"
+)
 
+from langsmith import traceable
 
-if langsmith_api_key:
-    st.sidebar.success("LangSmith tracing enabled")
-else:
-    st.sidebar.warning("LangSmith tracing disabled")
+@traceable(name="Presently-Connection-Test")
+def test_langsmith():
+    return "LangSmith is receiving traces!"
+
+if st.sidebar.button("Test LangSmith"):
+    result = test_langsmith()
+    st.success(result)
 
 from main import app
 import react
