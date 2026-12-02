@@ -49,6 +49,7 @@ os.environ["TAVILY_API_KEY"] = tavily_api_key
 
 os.environ["LANGSMITH_API_KEY"] = st.secrets["LANGSMITH_API_KEY"]
 os.environ["LANGSMITH_TRACING"] = "true"
+os.environ["LANGSMITH_TRACING_V2"] = "true"
 os.environ["LANGSMITH_PROJECT"] = st.secrets.get(
     "LANGSMITH_PROJECT", "Presently"
 )
@@ -58,32 +59,43 @@ os.environ["LANGSMITH_ENDPOINT"] = (
 
 from langsmith import Client, traceable
 
+langsmith_client = Client(
+    api_key=st.secrets["LANGSMITH_API_KEY"],
+    api_url="https://api.smith.langchain.com"
+)
+
 @traceable(
     name="Presently-Connection-Test",
-    project_name="Presently"
+    project_name="Presently",
+    client=langsmith_client
 )
 def test_langsmith():
     return "LangSmith tracing test successful!"
 
+
 if st.sidebar.button("Test LangSmith"):
     try:
-        client = Client(
-            api_key=st.secrets["LANGSMITH_API_KEY"],
-            api_url="https://api.smith.langchain.com"
+        result = test_langsmith()
+
+        # Wait for pending traces to reach LangSmith
+        langsmith_client.flush(timeout=15)
+
+        st.success(result)
+        st.success("Trace submission completed!")
+
+        # Verify the trace exists on the server
+        runs = list(
+            langsmith_client.list_runs(
+                project_name="Presently",
+                limit=5
+            )
         )
 
-        # Check authentication and workspace access
-        projects = list(client.list_projects())
-
-        st.write("Successfully connected to LangSmith!")
-        st.write("Available projects:", [p.name for p in projects])
-
-        # Send a test trace
-        result = test_langsmith()
-        st.success(result)
+        st.write("Recent runs:")
+        st.write([run.name for run in runs])
 
     except Exception as e:
-        st.error(f"LangSmith error: {e}")
+        st.error(f"Tracing error: {repr(e)}")
 
 from main import app
 import react
