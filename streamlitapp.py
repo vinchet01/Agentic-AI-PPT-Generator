@@ -83,19 +83,11 @@ if st.sidebar.button("Test LangSmith"):
         st.success(result)
         st.success("Trace submission completed!")
 
-        # Verify the trace exists on the server
-        runs = list(
-            langsmith_client.list_runs(
-                project_name="Presently",
-                limit=5
-            )
-        )
-
-        st.write("Recent runs:")
-        st.write([run.name for run in runs])
-
+        
     except Exception as e:
         st.error(f"Tracing error: {repr(e)}")
+
+        
 
 from main import app
 import react
