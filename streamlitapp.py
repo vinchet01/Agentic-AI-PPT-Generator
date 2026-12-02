@@ -50,40 +50,36 @@ os.environ["TAVILY_API_KEY"] = tavily_api_key
 os.environ["LANGSMITH_API_KEY"] = st.secrets["LANGSMITH_API_KEY"]
 os.environ["LANGSMITH_TRACING"] = "true"
 os.environ["LANGSMITH_TRACING_V2"] = "true"
-os.environ["LANGSMITH_PROJECT"] = st.secrets.get(
-    "LANGSMITH_PROJECT", "Presently"
-)
-os.environ["LANGSMITH_ENDPOINT"] = (
-    "https://api.smith.langchain.com"
+
+os.environ["LANGSMITH_AGENT_ID"] = st.secrets["LANGSMITH_AGENT_ID"]
+os.environ["LANGSMITH_AGENT_ENVIRONMENT"] = (
+    st.secrets["LANGSMITH_AGENT_ENVIRONMENT"]
 )
 
-from langsmith import Client, traceable
+# Remove conflicting legacy project destinations
+os.environ.pop("LANGSMITH_PROJECT", None)
+os.environ.pop("LANGCHAIN_PROJECT", None)
+os.environ.pop("LANGCHAIN_SESSION", None)
+
+from langsmith import traceable, Client
 
 langsmith_client = Client(
-    api_key=st.secrets["LANGSMITH_API_KEY"],
-    api_url="https://api.smith.langchain.com"
+    api_key=st.secrets["LANGSMITH_API_KEY"]
 )
 
 @traceable(
     name="Presently-Connection-Test",
-    project_name="Presently",
     client=langsmith_client
 )
 def test_langsmith():
-    return "LangSmith tracing test successful!"
-
+    return "Agent tracing successful!"
 
 if st.sidebar.button("Test LangSmith"):
     try:
         result = test_langsmith()
-
-        # Wait for pending traces to reach LangSmith
         langsmith_client.flush(timeout=15)
-
         st.success(result)
-        st.success("Trace submission completed!")
 
-        
     except Exception as e:
         st.error(f"Tracing error: {repr(e)}")
 
