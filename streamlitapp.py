@@ -159,6 +159,7 @@ if user_input:
             try:
                 with ls.tracing_context(
                     enabled=True,
+                    client=langsmith_client,
                     tags=["Presently", "PPT-Generation"],
                     metadata={
                         "topic": query_object.topic,
