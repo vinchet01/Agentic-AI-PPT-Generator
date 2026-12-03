@@ -40,8 +40,7 @@ with st.sidebar:
 
     st.divider()
 
-    st.subheader("LangSmith")
-    st.caption("Optional — enable this if you want to view traces.")
+    
 
 
 
@@ -72,23 +71,6 @@ langsmith_client = Client(
     api_url="https://api.smith.langchain.com"
 )
 
-@traceable(
-    name="Presently-Connection-Test",
-    client=langsmith_client
-)
-def test_langsmith():
-    return "Agent tracing successful!"
-
-if st.sidebar.button("Test LangSmith"):
-    try:
-        result = test_langsmith()
-        langsmith_client.flush(timeout=15)
-        st.success(result)
-
-    except Exception as e:
-        st.error(f"Tracing error: {repr(e)}")
-
-        
 
 from main import app
 import react
