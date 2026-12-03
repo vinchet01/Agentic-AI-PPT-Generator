@@ -3,6 +3,10 @@ from pydantic import BaseModel
 import os
 from systemmessages import QUERY_STRUCTURING
 from typing import Optional
+import langsmith as ls
+from langsmith import Client,traceable
+
+
 
     
 class userinputstructure(BaseModel):
@@ -61,10 +65,11 @@ os.environ.pop("LANGSMITH_PROJECT", None)
 os.environ.pop("LANGCHAIN_PROJECT", None)
 os.environ.pop("LANGCHAIN_SESSION", None)
 
-from langsmith import traceable, Client
+
 
 langsmith_client = Client(
-    api_key=st.secrets["LANGSMITH_API_KEY"]
+    api_key=st.secrets["LANGSMITH_API_KEY"],
+    api_url="https://api.smith.langchain.com"
 )
 
 @traceable(
@@ -148,12 +153,36 @@ if user_input:
         with st.chat_message('assistant'):
            st.markdown(assistant_message)
 
+
+
         with st.spinner("Generating your presentation..."):
-           app.invoke({
-           "topic": query_object.topic,
-            "num_slides": query_object.num_slides,
-            "messages": []
-              })
+            try:
+                with ls.tracing_context(
+                    enabled=True,
+                    tags=["Presently", "PPT-Generation"],
+                    metadata={
+                        "topic": query_object.topic,
+                        "num_slides": query_object.num_slides
+                    }
+                ):
+                    result = app.invoke(
+                        {
+                            "topic": query_object.topic,
+                            "num_slides": query_object.num_slides,
+                            "messages": []
+                        },
+                        config={
+                            "run_name": "Presently-PPT-Generation"
+                        }
+                    )
+
+                langsmith_client.flush(timeout=30)
+
+                st.success("Presentation generated successfully!")
+
+            except Exception as e:
+                st.error(f"Presentation generation failed: {repr(e)}")
+                raise
 
         with open("final_output.pptx", "rb") as file:
            ppt_data = file.read()
